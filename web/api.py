@@ -15,6 +15,7 @@ copying impossible — a determined scraper with a Khmer word list will get far 
 which is why the lexicon also carries canary entries (scripts/add_canaries.py).
 """
 import collections
+import hmac
 import json
 import os
 import subprocess
@@ -270,7 +271,7 @@ def register(app, words, check):
         expected = os.environ.get("ADMIN_TOKEN", "").strip()
         supplied = (request.args.get("token", "")
                     or request.headers.get("X-Admin-Token", "")).strip()
-        if not expected or supplied != expected:
+        if not expected or not hmac.compare_digest(supplied.encode(), expected.encode()):
             return jsonify({"error": "not authorised"}), 403
 
         def read(kind, limit):
